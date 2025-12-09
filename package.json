@@ -1,0 +1,29 @@
+{
+  "name": "n8n-email-automation",
+  "version": "1.0.0",
+  "description": "Intelligent email automation workflow using n8n - automatically classifies and responds to emails based on keyword detection",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "start": "docker-compose up -d",
+    "stop": "docker-compose down",
+    "restart": "docker-compose restart",
+    "logs": "docker-compose logs -f",
+    "health": "node scripts/health-check.js",
+    "test": "node scripts/test-workflow.js"
+  },
+  "keywords": [
+    "n8n",
+    "email-automation",
+    "workflow",
+    "docker",
+    "automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}
+

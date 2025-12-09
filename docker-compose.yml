@@ -1,0 +1,83 @@
+# Docker Compose configuration for n8n email automation
+
+version: '3.8'
+
+services:
+  # n8n workflow automation service
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-email-automation
+    restart: unless-stopped
+    
+    # Port mapping - access n8n at localhost:5678
+    ports:
+      - "5678:5678"
+    
+    # Environment variables
+    environment:
+      # Basic authentication
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USERNAME:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-changeme}
+      
+      # Host configuration
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      
+      # Webhook URL (use proper domain in production)
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+      
+      # Database - using SQLite by default
+      - DB_TYPE=sqlite
+      - DB_SQLITE_DATABASE=/home/node/.n8n/database.sqlite
+      
+      # Encryption key for sensitive data
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-changeme-encryption-key}
+      
+      # Timezone
+      - TZ=${TZ:-UTC}
+      
+      # Cleanup old executions after 7 days
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=168
+      
+      # Disable production warning (for development)
+      - N8N_DISABLE_PRODUCTION_MAIN_PAGE=true
+    
+    # Persistent volume for workflows and data
+    volumes:
+      - n8n_data:/home/node/.n8n
+    
+    # Health check to verify service is running
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5678/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Network configuration
+    networks:
+      - n8n-network
+
+# Persistent volumes
+volumes:
+  n8n_data:
+    driver: local
+    # Stores: workflows, credentials, database, execution history
+
+# Network configuration
+networks:
+  n8n-network:
+    driver: bridge
